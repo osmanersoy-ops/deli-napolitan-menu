@@ -1,6 +1,6 @@
 // Deli Napolitan Cost Data
 window.COST_DATA = {
-  "lastUpdated": "2026-11-26",
+  "lastUpdated": "2026-12-02",
   "settings": {
     "fireEnabled": true,
     "fireRate": 5,
