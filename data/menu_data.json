@@ -14,7 +14,7 @@
     "primaryColor": "#31543e",
     "accentColor": "#f5f5dc",
     "defaultProductImage": "assets/product_placeholder.jpg",
-    "lastUpdated": "2026-11-26"
+    "lastUpdated": "2026-12-02"
   },
   "categories": [
     {
@@ -396,7 +396,7 @@
         "tr": "ıspanaklı krema taban, fior di latte mozarella, ızgara kabak, rende olgun mihaliç peyniri, balzemik glaze sos, sızma zeytinyağı",
         "en": "Spinach cream base, fior di latte mozzarella, chargrilled zucchini, aged Mihaliç cheese, balsamic glaze, evo"
       },
-      "price": 720,
+      "price": 660,
       "spicy": 0,
       "badge": null,
       "image": "assets/products/pizza-8.jpg",
