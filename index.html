@@ -1398,6 +1398,23 @@
       updateTrayUI();
     }
 
+    // Helper: Automatic image retry + placeholder fallback on transient load errors
+    function handleImgError(img) {
+      if (!img) return;
+      if (!img.dataset.retried) {
+        img.dataset.retried = '1';
+        const baseSrc = (img.getAttribute('src') || '').split('?')[0];
+        if (baseSrc) {
+          setTimeout(() => {
+            img.src = baseSrc + '?r=' + Date.now();
+          }, 350);
+          return;
+        }
+      }
+      img.onerror = null;
+      img.src = 'assets/product_placeholder.jpg';
+    }
+
     // 4. Render Categories (Square Cards, 100% Fit)
     function renderCategories() {
       const grid = document.getElementById('category-grid');
@@ -1425,7 +1442,7 @@
 
         card.innerHTML = `
           <div class="cat-img-box">
-            <img src="${cat.image}" alt="${catName}" loading="lazy">
+            <img src="${cat.image}" alt="${catName}" onerror="handleImgError(this)">
           </div>
           <span class="cat-name-label">${catName}</span>
         `;
@@ -1527,7 +1544,7 @@
             <div class="product-price">${priceFormatted}</div>
           </div>
           <div class="card-image-box">
-            <img src="${item.image}" alt="${name}" loading="lazy">
+            <img src="${item.image}" alt="${name}" loading="lazy" onerror="handleImgError(this)">
           </div>
         </div>
         <div class="card-cta-bar">
@@ -1608,7 +1625,10 @@
       const name = item.name[currentLang] || item.name.tr;
       const desc = item.description[currentLang] || item.description.tr;
 
-      document.getElementById('modal-img').src = item.image;
+      const modalImg = document.getElementById('modal-img');
+      delete modalImg.dataset.retried;
+      modalImg.onerror = function() { handleImgError(this); };
+      modalImg.src = item.image;
       document.getElementById('modal-title').textContent = name;
       document.getElementById('modal-price').textContent = `${item.price} ₺`;
       document.getElementById('modal-desc').textContent = desc;
