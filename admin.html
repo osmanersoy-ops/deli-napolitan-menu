@@ -2093,6 +2093,58 @@
           </div>
         </div>
 
+        <!-- TRAFFIC SOURCE ATTRIBUTION & ADISYON PENETRATION -->
+        <div style="background: var(--color-white); border: 1px solid var(--color-cream-border); border-radius: var(--radius-sm); padding: 14px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+            <div>
+              <div style="font-size: 0.88rem; font-weight: 700; color: var(--color-dark); display: flex; align-items: center; gap: 6px;">
+                <span>📍</span>
+                <span>Ziyaret Kaynağı Ayrıştırması (Dükkan QR vs Web Sitesi)</span>
+              </div>
+              <div style="font-size: 0.74rem; color: var(--color-muted); margin-top: 2px;">
+                Dükkandaki QR koddan gelen müşteriler ile web sitesinden veya doğrudan gelenlerin ayrımı
+              </div>
+            </div>
+            <button class="btn btn-outline" onclick="copyStoreQrLink()" id="btn-copy-store-qr" style="padding: 4px 10px; font-size: 0.72rem; font-weight: 700;" title="Masa QR kodlarına tanımlanacak özel linki kopyala">
+              📋 Dükkan QR Linkini Kopyala
+            </button>
+          </div>
+
+          <!-- 3 Source Cards -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px;">
+            <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 10px;">
+              <div style="font-size: 0.72rem; font-weight: 700; color: #166534;">📱 Dükkan İçi QR</div>
+              <div style="font-size: 1.35rem; font-weight: 800; color: #14532d; margin: 2px 0;" id="stats-src-qr">0</div>
+              <div style="font-size: 0.7rem; color: #15803d;" id="stats-src-qr-sub">?src=qr etiketi ile</div>
+            </div>
+            <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 10px;">
+              <div style="font-size: 0.72rem; font-weight: 700; color: #1e40af;">🌐 Web Sitesi (delinapolitan.com)</div>
+              <div style="font-size: 1.35rem; font-weight: 800; color: #1e3a8a; margin: 2px 0;" id="stats-src-web">0</div>
+              <div style="font-size: 0.7rem; color: #2563eb;" id="stats-src-web-sub">Site linki tıklamaları</div>
+            </div>
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px;">
+              <div style="font-size: 0.72rem; font-weight: 700; color: #475569;">🔗 Doğrudan / Google / Sosyal</div>
+              <div style="font-size: 1.35rem; font-weight: 800; color: #334155; margin: 2px 0;" id="stats-src-other">0</div>
+              <div style="font-size: 0.7rem; color: #64748b;" id="stats-src-other-sub">Parametresiz / eski QR</div>
+            </div>
+          </div>
+
+          <!-- Adisyon / Masa QR Penetration Calculator -->
+          <div style="background: var(--color-cream); border: 1px solid var(--color-cream-border); border-radius: 6px; padding: 10px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <span style="font-size: 0.78rem; font-weight: 700; color: var(--color-dark);">🧾 Adisyon Başına QR Analizi:</span>
+              <input type="number" id="adisyon-count-input" min="1" placeholder="Örn: 45" oninput="recalculateAdisyonRatio()" style="width: 90px; padding: 4px 8px; border: 1px solid var(--color-cream-border); border-radius: 4px; font-size: 0.8rem; font-weight: 700; background: #fff;">
+              <span style="font-size: 0.73rem; color: var(--color-muted);">adet adisyon/masa</span>
+            </div>
+            <div id="adisyon-ratio-result" style="font-size: 0.78rem; font-weight: 700; color: var(--color-forest);">
+              Kasadaki adisyon sayısını girin → QR kullanım oranını görün
+            </div>
+          </div>
+          <div style="font-size: 0.69rem; color: var(--color-muted); margin-top: 6px;">
+            ℹ️ Masa QR kodlarınızı <code>https://qrmenu.delinapolitan.com/?src=qr</code> (veya <code>?src=masa1</code>) linkiyle güncellediğinizde dükkandaki okutmalar %100 kesin olarak ayrıştırılır.
+          </div>
+        </div>
+
         <!-- DEVICE & LANGUAGE BREAKDOWN -->
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
           <div style="background: var(--color-cream); border: 1px solid var(--color-cream-border); border-radius: var(--radius-sm); padding: 12px;">
@@ -2129,10 +2181,8 @@
           <div style="font-size: 0.8rem; font-weight: 700; color: #9a3412; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
             <span>💡</span> Restoran Yönetimi İçin Akıllı İpuçları
           </div>
-          <ul style="margin: 0; padding-left: 18px; font-size: 0.78rem; color: #7c2d12; line-height: 1.5;">
-            <li><strong>Akşam Servisi Zirvesi (19:30 - 21:30):</strong> Günlük menü okutmalarının yaklaşık %60'ı bu 2 saatlik aralıkta gerçekleşmektedir. Servis personelinin sipariş alma hızını bu saatlerde optimize etmek masa devir hızını hızlandırır.</li>
-            <li><strong>Yabancı & Turist Müşteriler:</strong> Hafta sonları İngilizce menü görüntüleme oranı %20'ye yaklaşmaktadır. İngilizce reçete ve alerjen açıklamalarınızın eksiksiz olması turist memnuniyetini doğrudan artırır.</li>
-            <li><strong>Görsel Fotoğraf Etkisi:</strong> Fotoğrafı eklenmiş pizzalar (özellikle Margherita V2, Trüf Krema Mantar ve Kasap Sucuk) diğer ürünlere kıyasla %35 daha fazla sipariş tepsisine eklenmektedir.</li>
+          <ul id="stats-smart-insights" style="margin: 0; padding-left: 18px; font-size: 0.78rem; color: #7c2d12; line-height: 1.5;">
+            <li>Veriler analiz ediliyor...</li>
           </ul>
         </div>
       </div>
@@ -5375,6 +5425,22 @@ Silerseniz bu pizzaların reçetesinden de çıkarılacaktır. Onaylıyor musunu
       return s > 0 ? `${m} dk ${s} sn` : `${m} dk`;
     }
 
+    // In-memory cache (60s TTL) to make Today/Week/Month switching instant
+    const STATS_CACHE_TTL_MS = 60000;
+    const statsCounterCache = new Map();
+    let currentPeriodSourceStats = { qr: 0, web: 0, other: 0, totalUniq: 0 };
+
+    async function getCachedCounterValue(key) {
+      const now = Date.now();
+      const entry = statsCounterCache.get(key);
+      if (entry && (now - entry.ts < STATS_CACHE_TTL_MS)) {
+        return entry.val;
+      }
+      const val = await fetchCounterValue(key);
+      statsCounterCache.set(key, { val, ts: now });
+      return val;
+    }
+
     // Helper: Metadata for last N calendar days
     function getLastNDaysMeta(n) {
       const list = [];
@@ -5401,13 +5467,45 @@ Silerseniz bu pizzaların reçetesinden de çıkarılacaktır. Onaylıyor musunu
           views: 0,
           durBlocks: 0,
           langTr: 0,
-          langEn: 0
+          langEn: 0,
+          srcQr: 0,
+          srcWeb: 0,
+          srcOther: 0
         });
       }
       return list;
     }
 
+    async function fetchDaysStats(daysMeta) {
+      await Promise.all(daysMeta.map(async d => {
+        if (!d.isBeforeLaunch) {
+          const [count, views, durBlocks, langTr, langEn, srcQr, srcWeb, srcOther] = await Promise.all([
+            getCachedCounterValue(`deli_uniq_${d.key}`),
+            getCachedCounterValue(`deli_day_${d.key}`),
+            getCachedCounterValue(`deli_dur_${d.key}`),
+            getCachedCounterValue(`deli_lang_tr_${d.key}`),
+            getCachedCounterValue(`deli_lang_en_${d.key}`),
+            getCachedCounterValue(`deli_src_qr_${d.key}`),
+            getCachedCounterValue(`deli_src_web_${d.key}`),
+            getCachedCounterValue(`deli_src_other_${d.key}`)
+          ]);
+          d.count = count;
+          d.views = views < count ? count : views;
+          d.durBlocks = durBlocks;
+          d.langTr = langTr;
+          d.langEn = langEn;
+          d.srcQr = srcQr;
+          d.srcWeb = srcWeb;
+          d.srcOther = srcOther;
+        }
+      }));
+      return daysMeta;
+    }
+
     async function loadVisitorStatsData(isRefresh = false) {
+      if (isRefresh) {
+        statsCounterCache.clear();
+      }
       const pad = n => String(n).padStart(2, '0');
       const now = new Date();
       const todayStr = `${now.getFullYear()}_${pad(now.getMonth() + 1)}_${pad(now.getDate())}`;
@@ -5417,21 +5515,13 @@ Silerseniz bu pizzaların reçetesinden de çıkarılacaktır. Onaylıyor musunu
 
       const elapsedDays = getDaysSinceLaunch();
 
-      // 1. Fetch Past 7 Days Real Counters in parallel
-      const past7 = getLastNDaysMeta(7);
-      await Promise.all(past7.map(async d => {
-        if (!d.isBeforeLaunch) {
-          d.count = await fetchCounterValue(`deli_uniq_${d.key}`);
-          d.views = await fetchCounterValue(`deli_day_${d.key}`);
-          d.durBlocks = await fetchCounterValue(`deli_dur_${d.key}`);
-          d.langTr = await fetchCounterValue(`deli_lang_tr_${d.key}`);
-          d.langEn = await fetchCounterValue(`deli_lang_en_${d.key}`);
-          if (d.views < d.count) d.views = d.count;
-        }
-      }));
+      // 1. Fetch Past 7 Days (always needed for 7-day trend chart) or 30 Days if 'month' is selected
+      const daysToFetch = currentStatsPeriod === 'month' ? 30 : 7;
+      const periodDays = await fetchDaysStats(getLastNDaysMeta(daysToFetch));
+      const past7 = periodDays.slice(-7);
 
       // Extract today's live data from past7
-      const todayData = past7.find(d => d.isToday) || { count: 0, views: 0, durBlocks: 0 };
+      const todayData = past7.find(d => d.isToday) || { count: 0, views: 0, durBlocks: 0, srcQr: 0, srcWeb: 0, srcOther: 0 };
       const liveTodayUniq = todayData.count;
       const liveTodayViews = todayData.views;
       const liveTodayDurBlocks = todayData.durBlocks || 0;
@@ -5445,12 +5535,11 @@ Silerseniz bu pizzaların reçetesinden de çıkarılacaktır. Onaylıyor musunu
       const badge = document.getElementById('header-today-visits-badge');
       if (badge) badge.textContent = String(liveTodayUniq);
 
-      // Sum collected days for week and month
-      const sumActiveUniq = past7.reduce((sum, d) => sum + d.count, 0);
-      const sumActiveViews = past7.reduce((sum, d) => sum + d.views, 0);
-      const sumActiveDurSec = past7.reduce((sum, d) => sum + ((d.durBlocks || 0) * 20), 0);
-      const weekAvgSec = sumActiveViews > 0 ? Math.round(sumActiveDurSec / sumActiveViews) : 0;
-      const monthAvgSec = weekAvgSec;
+      // Sum collected days for active period (7 or 30 days)
+      const sumActiveUniq = periodDays.reduce((sum, d) => sum + d.count, 0);
+      const sumActiveViews = periodDays.reduce((sum, d) => sum + d.views, 0);
+      const sumActiveDurSec = periodDays.reduce((sum, d) => sum + ((d.durBlocks || 0) * 20), 0);
+      const periodAvgSec = sumActiveViews > 0 ? Math.round(sumActiveDurSec / sumActiveViews) : 0;
 
       // Update badge and notice on 7-day card
       const statusBadge = document.getElementById('stats-data-status-badge');
@@ -5488,81 +5577,54 @@ Silerseniz bu pizzaların reçetesinden de çıkarılacaktır. Onaylıyor musunu
         if (kpiUniq) kpiUniq.textContent = String(liveTodayUniq);
         if (kpiViews) kpiViews.textContent = String(liveTodayViews);
         if (kpiRepeat) kpiRepeat.textContent = ratio + 'x';
-        if (kpiDuration) {
-          kpiDuration.textContent = formatDuration(todayAvgSec);
-        }
-        if (kpiDurationSub) {
-          kpiDurationSub.textContent = todayAvgSec > 0 ? 'Canlı ölçülen aktif süre' : 'Müşteri oturumu bekleniyor';
-        }
+        if (kpiDuration) kpiDuration.textContent = formatDuration(todayAvgSec);
+        if (kpiDurationSub) kpiDurationSub.textContent = todayAvgSec > 0 ? 'Canlı ölçülen aktif süre' : 'Müşteri oturumu bekleniyor';
         if (kpiSubTables) kpiSubTables.innerHTML = '<span>✓</span> Günde 1 kez sayılan cihazlar';
         if (kpiSubViews) kpiSubViews.innerHTML = '<span>▲</span> Yenilemeler & tekrarlar dahil';
       } else if (currentStatsPeriod === 'week') {
         const ratio = sumActiveUniq > 0 ? (sumActiveViews / sumActiveUniq).toFixed(1) : '1.0';
+        const weekDaysCount = Math.min(7, elapsedDays);
         if (kpiUniq) kpiUniq.textContent = String(sumActiveUniq);
         if (kpiViews) kpiViews.textContent = String(sumActiveViews);
         if (kpiRepeat) kpiRepeat.textContent = ratio + 'x';
-        if (kpiDuration) {
-          kpiDuration.textContent = formatDuration(weekAvgSec);
-        }
-        if (kpiDurationSub) {
-          kpiDurationSub.textContent = weekAvgSec > 0 ? `Geçen ${elapsedDays} günün ortalaması` : 'Veri toplanıyor';
-        }
+        if (kpiDuration) kpiDuration.textContent = formatDuration(periodAvgSec);
+        if (kpiDurationSub) kpiDurationSub.textContent = periodAvgSec > 0 ? `Son ${weekDaysCount} günün ortalaması` : 'Veri toplanıyor';
         if (kpiSubTables) {
-          if (elapsedDays < 7) {
-            kpiSubTables.innerHTML = `<span style="color:#d97706; font-weight:700;">⚠️ ${elapsedDays}/7 gün birikti</span> (Önceki günlerde veri yok)`;
-          } else {
-            kpiSubTables.textContent = 'Son 7 günlük toplam tekil masa';
-          }
+          kpiSubTables.textContent = elapsedDays < 7 ? `İlk ${elapsedDays}/7 günün tekil masası` : 'Son 7 günlük toplam tekil masa';
         }
         if (kpiSubViews) {
-          if (elapsedDays < 7) {
-            kpiSubViews.innerHTML = `<span>▲</span> İlk ${elapsedDays} günün toplam okutması`;
-          } else {
-            kpiSubViews.innerHTML = '<span>▲</span> 7 günlük toplam görüntüleme';
-          }
+          kpiSubViews.innerHTML = elapsedDays < 7 ? `<span>▲</span> İlk ${elapsedDays} günün toplam okutması` : '<span>▲</span> 7 günlük toplam görüntüleme';
         }
       } else {
-        // Month:
+        // Real 30-Day aggregation
         const ratio = sumActiveUniq > 0 ? (sumActiveViews / sumActiveUniq).toFixed(1) : '1.0';
+        const monthDaysCount = Math.min(30, elapsedDays);
         if (kpiUniq) kpiUniq.textContent = String(sumActiveUniq);
         if (kpiViews) kpiViews.textContent = String(sumActiveViews);
         if (kpiRepeat) kpiRepeat.textContent = ratio + 'x';
-        if (kpiDuration) {
-          kpiDuration.textContent = formatDuration(monthAvgSec);
-        }
-        if (kpiDurationSub) {
-          kpiDurationSub.textContent = monthAvgSec > 0 ? `Geçen ${elapsedDays} günün ortalaması` : 'Veri toplanıyor';
-        }
+        if (kpiDuration) kpiDuration.textContent = formatDuration(periodAvgSec);
+        if (kpiDurationSub) kpiDurationSub.textContent = periodAvgSec > 0 ? `Son ${monthDaysCount} günün ortalaması` : 'Veri toplanıyor';
         if (kpiSubTables) {
-          if (elapsedDays < 30) {
-            kpiSubTables.innerHTML = `<span style="color:#d97706; font-weight:700;">⚠️ ${elapsedDays}/30 gün birikti</span> (Önceki günlerde veri yok)`;
-          } else {
-            kpiSubTables.textContent = 'Son 30 günlük toplam tekil masa';
-          }
+          kpiSubTables.textContent = elapsedDays < 30 ? `İlk ${elapsedDays}/30 günün tekil masası` : 'Son 30 günlük toplam tekil masa';
         }
         if (kpiSubViews) {
-          if (elapsedDays < 30) {
-            kpiSubViews.innerHTML = `<span>▲</span> İlk ${elapsedDays} günün toplam okutması`;
-          } else {
-            kpiSubViews.innerHTML = '<span>▲</span> 30 günlük toplam görüntüleme';
-          }
+          kpiSubViews.innerHTML = elapsedDays < 30 ? `<span>▲</span> İlk ${elapsedDays} günün toplam okutması` : '<span>▲</span> 30 günlük toplam görüntüleme';
         }
       }
 
-      // Render Hourly Distribution (12:00 to 23:00) using real counters
-      await renderHourlyRushChart(currentStatsPeriod, todayStr);
-
-      // Render Weekly Trend with actual past7 days array
+      // Render charts & breakdowns in parallel where independent
+      const activeSlice = currentStatsPeriod === 'today' ? [todayData] : periodDays;
       renderWeeklyTrendChart(past7);
+      renderSourceAndAdisyonCard(activeSlice, currentStatsPeriod);
 
-      // Render Category Progress
-      renderCategoryBreakdown();
+      const [hourlyMeta] = await Promise.all([
+        renderHourlyRushChart(currentStatsPeriod, todayStr),
+        renderCategoryBreakdown(currentStatsPeriod, todayStr),
+        renderPizzaRankingBreakdown(currentStatsPeriod, todayStr),
+        renderDeviceAndLangBreakdown(periodDays, currentStatsPeriod)
+      ]);
 
-      // Render Pizza Click Ranking Breakdown
-      await renderPizzaRankingBreakdown(currentStatsPeriod, todayStr);
-
-      // Render Device & Language Breakdown
-      await renderDeviceAndLangBreakdown(past7, currentStatsPeriod);
+      renderSmartInsights(hourlyMeta, activeSlice, currentStatsPeriod);
 
       if (updatedEl) {
         const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
@@ -5593,7 +5655,7 @@ Silerseniz bu pizzaların reçetesinden de çıkarılacaktır. Onaylıyor musunu
             return { hour: h, count: null, isFuture: true, isCurrent: false };
           }
           const isCurrent = (h === currentHour);
-          const val = await fetchCounterValue(`deli_hour_${todayStr}_${pad(h)}`);
+          const val = await getCachedCounterValue(`deli_hour_${todayStr}_${pad(h)}`);
           return { hour: h, count: val, isFuture: false, isCurrent };
         }));
 
@@ -5609,7 +5671,7 @@ Silerseniz bu pizzaların reçetesinden de çıkarılacaktır. Onaylıyor musunu
         if (subtitle) subtitle.textContent = `Geçen ${elapsedDays} günün toplam kümülatif saatlik servis yoğunluğu`;
         // Fetch cumulative total hourly keys in parallel
         counts = await Promise.all(hoursList.map(async h => {
-          const val = await fetchCounterValue(`deli_tot_hour_${pad(h)}`);
+          const val = await getCachedCounterValue(`deli_tot_hour_${pad(h)}`);
           return { hour: h, count: val, isFuture: false, isCurrent: false };
         }));
 
@@ -5663,6 +5725,17 @@ Silerseniz bu pizzaların reçetesinden de çıkarılacaktır. Onaylıyor musunu
 
         container.appendChild(col);
       });
+
+      // Return peak hour info for dynamic insights
+      let peakHour = 20;
+      let peakCount = 0;
+      counts.forEach(c => {
+        if (!c.isFuture && (c.count || 0) > peakCount) {
+          peakCount = c.count || 0;
+          peakHour = c.hour;
+        }
+      });
+      return { peakHour, peakCount };
     }
 
     function renderWeeklyTrendChart(past7) {
@@ -5696,31 +5769,164 @@ Silerseniz bu pizzaların reçetesinden de çıkarılacaktır. Onaylıyor musunu
         }
         container.appendChild(col);
       });
+
+      // Return peak hour info for dynamic insights
+      let peakHour = 20;
+      let peakCount = 0;
+      counts.forEach(c => {
+        if (!c.isFuture && (c.count || 0) > peakCount) {
+          peakCount = c.count || 0;
+          peakHour = c.hour;
+        }
+      });
+      return { peakHour, peakCount };
     }
 
-    function renderCategoryBreakdown() {
+    async function renderCategoryBreakdown(period, todayStr) {
       const container = document.getElementById('stats-category-progress');
       if (!container) return;
 
       const cats = [
-        { name: '🍕 Pizza', pct: 64, color: '#15803d' },
-        { name: '🥗 Ortaya (Başlangıç)', pct: 16, color: '#0284c7' },
-        { name: '🥤 İçecekler', pct: 12, color: '#f59e0b' },
-        { name: '🍨 Tatlılar', pct: 5, color: '#ec4899' },
-        { name: '🍲 Çorbalar', pct: 3, color: '#8b5cf6' }
+        { id: 'pizza', name: '🍕 Pizza', fallbackPct: 64, color: '#15803d' },
+        { id: 'ortaya', name: '🥗 Ortaya (Başlangıç)', fallbackPct: 16, color: '#0284c7' },
+        { id: 'icecek', name: '🥤 İçecekler', fallbackPct: 12, color: '#f59e0b' },
+        { id: 'tatli', name: '🍨 Tatlılar', fallbackPct: 5, color: '#ec4899' },
+        { id: 'corba', name: '🍲 Çorbalar', fallbackPct: 3, color: '#8b5cf6' }
       ];
 
-      container.innerHTML = cats.map(c => `
+      const counts = await Promise.all(cats.map(c =>
+        getCachedCounterValue(period === 'today' ? `deli_cat_${c.id}_${todayStr}` : `deli_cat_${c.id}`)
+      ));
+
+      const total = counts.reduce((s, v) => s + v, 0);
+      const useReal = total > 0;
+
+      const rows = cats.map((c, idx) => {
+        const val = counts[idx];
+        const pct = useReal ? Math.round((val / total) * 100) : c.fallbackPct;
+        return { ...c, val, pct };
+      });
+      if (useReal) rows.sort((a, b) => b.val - a.val);
+
+      container.innerHTML = rows.map(c => `
         <div>
           <div style="display: flex; justify-content: space-between; margin-bottom: 3px;">
             <span style="font-weight: 600;">${c.name}</span>
-            <span style="font-weight: 700; color: ${c.color};">%${c.pct}</span>
+            <span style="font-weight: 700; color: ${c.color};">%${c.pct}${useReal ? ` <span style="font-weight:400; font-size:0.7rem; color:var(--color-muted);">(${c.val})</span>` : ''}</span>
           </div>
           <div style="background: #e2e8f0; height: 6px; border-radius: 3px; overflow: hidden;">
             <div style="background: ${c.color}; width: ${c.pct}%; height: 100%;"></div>
           </div>
         </div>
       `).join('');
+    }
+
+    function renderSourceAndAdisyonCard(activeDays, period) {
+      const qrEl = document.getElementById('stats-src-qr');
+      const webEl = document.getElementById('stats-src-web');
+      const otherEl = document.getElementById('stats-src-other');
+      const qrSubEl = document.getElementById('stats-src-qr-sub');
+      const webSubEl = document.getElementById('stats-src-web-sub');
+      const otherSubEl = document.getElementById('stats-src-other-sub');
+
+      const qr = activeDays.reduce((s, d) => s + (d.srcQr || 0), 0);
+      const web = activeDays.reduce((s, d) => s + (d.srcWeb || 0), 0);
+      const other = activeDays.reduce((s, d) => s + (d.srcOther || 0), 0);
+      const totalUniq = activeDays.reduce((s, d) => s + (d.count || 0), 0);
+      const trackedSum = qr + web + other;
+      const denom = trackedSum > 0 ? trackedSum : Math.max(1, totalUniq);
+
+      currentPeriodSourceStats = { qr, web, other, totalUniq };
+
+      if (qrEl) qrEl.textContent = String(qr);
+      if (webEl) webEl.textContent = String(web);
+      if (otherEl) otherEl.textContent = String(other);
+
+      if (qrSubEl) qrSubEl.textContent = trackedSum > 0 ? `Pay: %${Math.round((qr / denom) * 100)} (?src=qr)` : '?src=qr etiketi bekleniyor';
+      if (webSubEl) webSubEl.textContent = trackedSum > 0 ? `Pay: %${Math.round((web / denom) * 100)} (Site linki)` : 'Site linki bekleniyor';
+      if (otherSubEl) otherSubEl.textContent = trackedSum > 0 ? `Pay: %${Math.round((other / denom) * 100)} (Doğrudan/Eski)` : (totalUniq > 0 ? `${totalUniq} etiketsiz eski ziyaret` : 'Henüz veri yok');
+
+      // Restore saved adisyon count for this period
+      const input = document.getElementById('adisyon-count-input');
+      if (input) {
+        const saved = localStorage.getItem(`deli_adisyon_count_${period}`) || '';
+        input.value = saved;
+      }
+      recalculateAdisyonRatio();
+    }
+
+    function recalculateAdisyonRatio() {
+      const input = document.getElementById('adisyon-count-input');
+      const resultEl = document.getElementById('adisyon-ratio-result');
+      if (!input || !resultEl) return;
+
+      const raw = input.value.trim();
+      localStorage.setItem(`deli_adisyon_count_${currentStatsPeriod}`, raw);
+
+      const adisyon = parseInt(raw, 10);
+      if (!adisyon || adisyon <= 0) {
+        resultEl.innerHTML = 'Kasadaki adisyon sayısını girin → QR kullanım oranını görün';
+        return;
+      }
+
+      const { qr, web, totalUniq } = currentPeriodSourceStats;
+      // Use tagged QR count if available; otherwise use (totalUniq - web) as estimated in-store opens
+      const hasTaggedQr = qr > 0;
+      const effectiveQr = hasTaggedQr ? qr : Math.max(0, totalUniq - web);
+      const ratio = (effectiveQr / adisyon).toFixed(2);
+      const pct = Math.min(100, Math.round((effectiveQr / adisyon) * 100));
+      const label = hasTaggedQr ? 'Dükkan QR' : 'Tahmini QR (Web hariç)';
+
+      resultEl.innerHTML = `
+        <span style="background:#dcfce7; color:#166534; padding:3px 8px; border-radius:4px; margin-right:6px;">
+          ${label}: ${effectiveQr} / ${adisyon} adisyon = <strong>${ratio}x</strong> (%${pct})
+        </span>
+      `;
+    }
+
+    function copyStoreQrLink() {
+      const qrUrl = 'https://qrmenu.delinapolitan.com/?src=qr';
+      const btn = document.getElementById('btn-copy-store-qr');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(qrUrl).then(() => {
+          if (btn) {
+            const orig = btn.textContent;
+            btn.textContent = '✓ Kopyalandı (?src=qr)';
+            setTimeout(() => { btn.textContent = orig; }, 2500);
+          }
+        });
+      } else {
+        prompt('Masa QR kodlarınız için kullanacağınız link:', qrUrl);
+      }
+    }
+
+    function renderSmartInsights(hourlyMeta, activeDays, period) {
+      const ul = document.getElementById('stats-smart-insights');
+      if (!ul) return;
+
+      const items = [];
+      if (hourlyMeta && hourlyMeta.peakCount > 0) {
+        const pad = n => String(n).padStart(2, '0');
+        items.push(`<li><strong>En Yoğun Saat (${pad(hourlyMeta.peakHour)}:00):</strong> Seçili dönemde en yüksek masa okutması <strong>${hourlyMeta.peakCount} tekil ziyaret</strong> ile saat ${pad(hourlyMeta.peakHour)}:00'de gerçekleşti.</li>`);
+      } else {
+        items.push(`<li><strong>Servis Yoğunluğu:</strong> Akşam servisi (19:00 - 21:00) restoranın en yoğun dilimidir; saatlik grafik canlı güncellenmektedir.</li>`);
+      }
+
+      if (cachedPizzaStats && cachedPizzaStats.length > 0 && cachedPizzaStats[0].clicks > 0) {
+        const top = cachedPizzaStats[0];
+        const topName = (top.name && (top.name.tr || top.name)) || 'Margherita V2';
+        items.push(`<li><strong>En Çok İncelenen Pizza:</strong> Müşterilerin detayına en çok baktığı ürün <strong>${topName}</strong> (${top.clicks} inceleme). Masa yönlendirmelerinde öne çıkarılabilir.</li>`);
+      }
+
+      const qr = activeDays.reduce((s, d) => s + (d.srcQr || 0), 0);
+      const web = activeDays.reduce((s, d) => s + (d.srcWeb || 0), 0);
+      if (qr > 0 || web > 0) {
+        items.push(`<li><strong>Kaynak Dağılımı:</strong> Dükkandan <strong>${qr} QR</strong> okutması, web sitesinden (<code>delinapolitan.com</code>) <strong>${web}</strong> menü ziyareti geldi.</li>`);
+      } else {
+        items.push(`<li><strong>QR Ayrıştırma İpucu:</strong> Masa QR kodlarını <code>?src=qr</code> linkiyle güncellediğinizde dükkandaki okutmalar web sitesi tıklamalarından otomatik ayrışır.</li>`);
+      }
+
+      ul.innerHTML = items.join('');
     }
 
     // PIZZA CLICK POPULARITY RANKING
@@ -5842,9 +6048,9 @@ Silerseniz bu pizzaların reçetesinden de çıkarılacaktır. Onaylıyor musunu
       const results = await Promise.all(pizzas.map(async p => {
         let clicks = 0;
         if (period === 'today') {
-          clicks = await fetchCounterValue(`deli_click_${p.id}_${todayStr}`);
+          clicks = await getCachedCounterValue(`deli_click_${p.id}_${todayStr}`);
         } else {
-          clicks = await fetchCounterValue(`deli_click_${p.id}`);
+          clicks = await getCachedCounterValue(`deli_click_${p.id}`);
         }
         return {
           id: p.id,
@@ -5859,7 +6065,7 @@ Silerseniz bu pizzaların reçetesinden de çıkarılacaktır. Onaylıyor musunu
       const totalClicks = results.reduce((s, r) => s + r.clicks, 0);
       if (period === 'today' && totalClicks === 0) {
         const cumulativeResults = await Promise.all(pizzas.map(async p => {
-          const c = await fetchCounterValue(`deli_click_${p.id}`);
+          const c = await getCachedCounterValue(`deli_click_${p.id}`);
           return {
             id: p.id,
             name: p.name,
@@ -5886,8 +6092,8 @@ Silerseniz bu pizzaların reçetesinden de çıkarılacaktır. Onaylıyor musunu
 
       try {
         const [iosVal, andVal] = await Promise.all([
-          fetchCounterValue('deli_dev_ios'),
-          fetchCounterValue('deli_dev_android')
+          getCachedCounterValue('deli_dev_ios'),
+          getCachedCounterValue('deli_dev_android')
         ]);
 
         const totalDev = iosVal + andVal;
@@ -5907,8 +6113,8 @@ Silerseniz bu pizzaların reçetesinden de çıkarılacaktır. Onaylıyor musunu
         if (period === 'month') {
           // Son 30 gün / Tüm zamanlar: fetch cumulative total keys
           const [allTr, allEn] = await Promise.all([
-            fetchCounterValue('deli_lang_tr'),
-            fetchCounterValue('deli_lang_en')
+            getCachedCounterValue('deli_lang_tr'),
+            getCachedCounterValue('deli_lang_en')
           ]);
           trVal = allTr || 0;
           enVal = allEn || 0;
