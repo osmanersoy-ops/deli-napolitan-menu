@@ -2129,15 +2129,26 @@
             </div>
           </div>
 
-          <!-- Adisyon / Masa QR Penetration Calculator -->
-          <div style="background: var(--color-cream); border: 1px solid var(--color-cream-border); border-radius: 6px; padding: 10px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
-            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-              <span style="font-size: 0.78rem; font-weight: 700; color: var(--color-dark);">🧾 Adisyon Başına QR Analizi:</span>
-              <input type="number" id="adisyon-count-input" min="1" placeholder="Örn: 45" oninput="recalculateAdisyonRatio()" style="width: 90px; padding: 4px 8px; border: 1px solid var(--color-cream-border); border-radius: 4px; font-size: 0.8rem; font-weight: 700; background: #fff;">
-              <span style="font-size: 0.73rem; color: var(--color-muted);">adet adisyon/masa</span>
+          <!-- Adisyon / Masa QR Penetration Calculator (Ciro API Integrated) -->
+          <div style="background: var(--color-cream); border: 1px solid var(--color-cream-border); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <span style="font-size: 0.78rem; font-weight: 700; color: var(--color-dark);">🧾 Adisyon Başına QR Analizi:</span>
+                <input type="number" id="adisyon-count-input" min="1" placeholder="Örn: 45" oninput="recalculateAdisyonRatio()" style="width: 84px; padding: 4px 8px; border: 1px solid var(--color-cream-border); border-radius: 4px; font-size: 0.8rem; font-weight: 700; background: #fff;">
+                <span style="font-size: 0.73rem; color: var(--color-muted);">adet adisyon</span>
+                <span id="ciro-live-badge" style="display:none; font-size: 0.68rem; background: #dcfce7; color: #166534; padding: 2px 6px; border-radius: 10px; font-weight: 700;">● Ciro API Canlı</span>
+              </div>
+              <div id="adisyon-ratio-result" style="font-size: 0.78rem; font-weight: 700; color: var(--color-forest);">
+                Kasadaki adisyon sayısını girin → QR kullanım oranını görün
+              </div>
             </div>
-            <div id="adisyon-ratio-result" style="font-size: 0.78rem; font-weight: 700; color: var(--color-forest);">
-              Kasadaki adisyon sayısını girin → QR kullanım oranını görün
+            <!-- Compact Ciro API PIN Connect Bar (shown when not connected yet) -->
+            <div id="ciro-connect-bar" style="display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-top: 6px; border-top: 1px dashed var(--color-cream-border);">
+              <span style="font-size: 0.72rem; color: var(--color-muted);">🔗 <strong>ciro.delinapolitan.com</strong> üzerinden anlık adisyon çekmek için Ciro PIN'inizi bir kez girin:</span>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <input type="password" id="ciro-pin-input" inputmode="numeric" placeholder="Ciro PIN" onkeydown="if(event.key==='Enter')connectCiroApi()" style="width: 90px; padding: 3px 8px; border: 1px solid var(--color-cream-border); border-radius: 4px; font-size: 0.76rem; background: #fff;">
+                <button class="btn btn-primary" onclick="connectCiroApi()" id="ciro-connect-btn" style="padding: 3px 10px; font-size: 0.72rem;">Bağlan</button>
+              </div>
             </div>
           </div>
           <div style="font-size: 0.69rem; color: var(--color-muted); margin-top: 6px;">
@@ -5428,7 +5439,98 @@ Silerseniz bu pizzaların reçetesinden de çıkarılacaktır. Onaylıyor musunu
     // In-memory cache (60s TTL) to make Today/Week/Month switching instant
     const STATS_CACHE_TTL_MS = 60000;
     const statsCounterCache = new Map();
+    const CIRO_API_URL = 'https://ciro.delinapolitan.com/api/ciro';
+    let ciroBundleCache = { ts: 0, data: null };
     let currentPeriodSourceStats = { qr: 0, web: 0, other: 0, totalUniq: 0 };
+
+    async function fetchCiroBundle(forceRefresh = false) {
+      const token = localStorage.getItem('deli_ciro_token');
+      if (!token) return null;
+      const now = Date.now();
+      if (!forceRefresh && ciroBundleCache.data && (now - ciroBundleCache.ts < STATS_CACHE_TTL_MS)) {
+        return ciroBundleCache.data;
+      }
+      try {
+        const res = await fetch(`${CIRO_API_URL}?action=bundle`, {
+          headers: { 'x-ciro-token': token }
+        });
+        if (res.status === 401) {
+          localStorage.removeItem('deli_ciro_token');
+          ciroBundleCache = { ts: 0, data: null };
+          return null;
+        }
+        if (!res.ok) return null;
+        const json = await res.json();
+        if (!json || !json.items) return null;
+
+        let todayOrders = null;
+        let openOrders = 0;
+        let weekOrders = null;
+        let monthOrders = null;
+        const dailyOrdersMap = {};
+
+        Object.entries(json.items).forEach(([key, val]) => {
+          const cur = val && val.current;
+          if (!cur) return;
+          if (key.startsWith('day:')) {
+            // Pick today's entry (the highest/latest date key if multiple)
+            const dStr = key.split(':')[1] || '';
+            if (!ciroBundleCache._latestDay || dStr >= ciroBundleCache._latestDay) {
+              ciroBundleCache._latestDay = dStr;
+              todayOrders = cur.totalOrders ?? null;
+              openOrders = cur.openCount || 0;
+            }
+          } else if (key.startsWith('custom:') && key.includes('_7:')) {
+            weekOrders = cur.totalOrders ?? null;
+          } else if (key.startsWith('custom:') && key.includes('_30:')) {
+            monthOrders = cur.totalOrders ?? null;
+            if (Array.isArray(cur.timeline)) {
+              cur.timeline.forEach(t => {
+                if (t.date) {
+                  dailyOrdersMap[t.date.replace(/-/g, '_')] = t.orders || 0;
+                }
+              });
+            }
+          }
+        });
+
+        const parsed = { todayOrders, openOrders, weekOrders, monthOrders, dailyOrdersMap };
+        ciroBundleCache = { ts: now, data: parsed };
+        return parsed;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function connectCiroApi() {
+      const pinEl = document.getElementById('ciro-pin-input');
+      const btn = document.getElementById('ciro-connect-btn');
+      if (!pinEl) return;
+      const pin = pinEl.value.trim();
+      if (!pin) return;
+
+      if (btn) { btn.disabled = true; btn.textContent = '...'; }
+      try {
+        const res = await fetch(`${CIRO_API_URL}?action=auth`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pin })
+        });
+        const data = await res.json();
+        if (res.ok && data && data.token) {
+          localStorage.setItem('deli_ciro_token', data.token);
+          pinEl.value = '';
+          ciroBundleCache = { ts: 0, data: null };
+          await loadVisitorStatsData(true);
+        } else {
+          alert(data?.error || 'Ciro PIN hatalı');
+        }
+      } catch (e) {
+        alert('Ciro API bağlantısı kurulamadı.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Bağlan'; }
+      }
+    }
 
     async function getCachedCounterValue(key) {
       const now = Date.now();
@@ -5505,6 +5607,7 @@ Silerseniz bu pizzaların reçetesinden de çıkarılacaktır. Onaylıyor musunu
     async function loadVisitorStatsData(isRefresh = false) {
       if (isRefresh) {
         statsCounterCache.clear();
+        ciroBundleCache = { ts: 0, data: null };
       }
       const pad = n => String(n).padStart(2, '0');
       const now = new Date();
@@ -5614,17 +5717,18 @@ Silerseniz bu pizzaların reçetesinden de çıkarılacaktır. Onaylıyor musunu
 
       // Render charts & breakdowns in parallel where independent
       const activeSlice = currentStatsPeriod === 'today' ? [todayData] : periodDays;
-      renderWeeklyTrendChart(past7);
-      renderSourceAndAdisyonCard(activeSlice, currentStatsPeriod);
 
-      const [hourlyMeta] = await Promise.all([
+      const [ciroData, hourlyMeta] = await Promise.all([
+        fetchCiroBundle(isRefresh),
         renderHourlyRushChart(currentStatsPeriod, todayStr),
         renderCategoryBreakdown(currentStatsPeriod, todayStr),
         renderPizzaRankingBreakdown(currentStatsPeriod, todayStr),
         renderDeviceAndLangBreakdown(periodDays, currentStatsPeriod)
       ]);
 
-      renderSmartInsights(hourlyMeta, activeSlice, currentStatsPeriod);
+      renderWeeklyTrendChart(past7, ciroData?.dailyOrdersMap || null);
+      renderSourceAndAdisyonCard(activeSlice, currentStatsPeriod, ciroData);
+      renderSmartInsights(hourlyMeta, activeSlice, currentStatsPeriod, ciroData);
 
       if (updatedEl) {
         const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
@@ -5738,7 +5842,7 @@ Silerseniz bu pizzaların reçetesinden de çıkarılacaktır. Onaylıyor musunu
       return { peakHour, peakCount };
     }
 
-    function renderWeeklyTrendChart(past7) {
+    function renderWeeklyTrendChart(past7, dailyOrdersMap = null) {
       const container = document.getElementById('stats-weekly-bars');
       if (!container) return;
       container.innerHTML = '';
@@ -5760,26 +5864,18 @@ Silerseniz bu pizzaların reçetesinden de çıkarılacaktır. Onaylıyor musunu
         } else {
           const heightPct = Math.min(100, Math.max(8, Math.round(((d.count || 0) / maxVal) * 100)));
           const barColor = d.isToday ? 'var(--color-forest)' : '#10b981';
+          const adisyonCount = dailyOrdersMap && typeof dailyOrdersMap[d.key] === 'number' ? dailyOrdersMap[d.key] : null;
+          const adisyonLabel = adisyonCount !== null ? ` / ${adisyonCount} adisyon` : '';
+          const topLabel = adisyonCount !== null ? `${d.count}<span style="font-weight:400; color:var(--color-muted); font-size:0.58rem;">/${adisyonCount}</span>` : `${d.count}`;
 
           col.innerHTML = `
-            <span style="font-size: 0.68rem; font-weight: 700; color: ${d.isToday ? 'var(--color-forest)' : 'var(--color-dark)'}; margin-bottom: 2px;">${d.count}</span>
-            <div style="width: 100%; max-width: 32px; background: ${barColor}; height: ${heightPct}%; border-radius: 4px 4px 0 0;" title="${d.dayName} (${d.key}) - ${d.count} tekil ziyaretçi${d.isToday ? ' (Bugün)' : ''}"></div>
+            <span style="font-size: 0.66rem; font-weight: 700; color: ${d.isToday ? 'var(--color-forest)' : 'var(--color-dark)'}; margin-bottom: 2px; white-space: nowrap;">${topLabel}</span>
+            <div style="width: 100%; max-width: 32px; background: ${barColor}; height: ${heightPct}%; border-radius: 4px 4px 0 0;" title="${d.dayName} (${d.key}) - ${d.count} tekil ziyaretçi${adisyonLabel}${d.isToday ? ' (Bugün)' : ''}"></div>
             <span style="font-size: 0.72rem; color: ${d.isToday ? 'var(--color-forest)' : 'var(--color-dark)'}; margin-top: 4px; font-weight: ${d.isToday ? '800' : '600'};">${d.dayName}</span>
           `;
         }
         container.appendChild(col);
       });
-
-      // Return peak hour info for dynamic insights
-      let peakHour = 20;
-      let peakCount = 0;
-      counts.forEach(c => {
-        if (!c.isFuture && (c.count || 0) > peakCount) {
-          peakCount = c.count || 0;
-          peakHour = c.hour;
-        }
-      });
-      return { peakHour, peakCount };
     }
 
     async function renderCategoryBreakdown(period, todayStr) {
@@ -5821,13 +5917,15 @@ Silerseniz bu pizzaların reçetesinden de çıkarılacaktır. Onaylıyor musunu
       `).join('');
     }
 
-    function renderSourceAndAdisyonCard(activeDays, period) {
+    function renderSourceAndAdisyonCard(activeDays, period, ciroData = null) {
       const qrEl = document.getElementById('stats-src-qr');
       const webEl = document.getElementById('stats-src-web');
       const otherEl = document.getElementById('stats-src-other');
       const qrSubEl = document.getElementById('stats-src-qr-sub');
       const webSubEl = document.getElementById('stats-src-web-sub');
       const otherSubEl = document.getElementById('stats-src-other-sub');
+      const connectBar = document.getElementById('ciro-connect-bar');
+      const liveBadge = document.getElementById('ciro-live-badge');
 
       const qr = activeDays.reduce((s, d) => s + (d.srcQr || 0), 0);
       const web = activeDays.reduce((s, d) => s + (d.srcWeb || 0), 0);
@@ -5846,11 +5944,25 @@ Silerseniz bu pizzaların reçetesinden de çıkarılacaktır. Onaylıyor musunu
       if (webSubEl) webSubEl.textContent = trackedSum > 0 ? `Pay: %${Math.round((web / denom) * 100)} (Site linki)` : 'Site linki bekleniyor';
       if (otherSubEl) otherSubEl.textContent = trackedSum > 0 ? `Pay: %${Math.round((other / denom) * 100)} (Doğrudan/Eski)` : (totalUniq > 0 ? `${totalUniq} etiketsiz eski ziyaret` : 'Henüz veri yok');
 
-      // Restore saved adisyon count for this period
       const input = document.getElementById('adisyon-count-input');
-      if (input) {
-        const saved = localStorage.getItem(`deli_adisyon_count_${period}`) || '';
-        input.value = saved;
+      let liveOrders = null;
+      if (ciroData) {
+        if (period === 'today') liveOrders = ciroData.todayOrders;
+        else if (period === 'week') liveOrders = ciroData.weekOrders;
+        else liveOrders = ciroData.monthOrders;
+      }
+
+      if (liveOrders !== null && liveOrders !== undefined) {
+        if (input) input.value = String(liveOrders);
+        if (liveBadge) liveBadge.style.display = 'inline-block';
+        if (connectBar) connectBar.style.display = 'none';
+      } else {
+        if (liveBadge) liveBadge.style.display = 'none';
+        if (connectBar) connectBar.style.display = localStorage.getItem('deli_ciro_token') ? 'none' : 'flex';
+        if (input) {
+          const saved = localStorage.getItem(`deli_adisyon_count_${period}`) || '';
+          input.value = saved;
+        }
       }
       recalculateAdisyonRatio();
     }
@@ -5900,11 +6012,22 @@ Silerseniz bu pizzaların reçetesinden de çıkarılacaktır. Onaylıyor musunu
       }
     }
 
-    function renderSmartInsights(hourlyMeta, activeDays, period) {
+    function renderSmartInsights(hourlyMeta, activeDays, period, ciroData = null) {
       const ul = document.getElementById('stats-smart-insights');
       if (!ul) return;
 
       const items = [];
+      if (ciroData) {
+        const liveOrders = period === 'today' ? ciroData.todayOrders : (period === 'week' ? ciroData.weekOrders : ciroData.monthOrders);
+        const totalUniq = activeDays.reduce((s, d) => s + (d.count || 0), 0);
+        const qr = activeDays.reduce((s, d) => s + (d.srcQr || 0), 0);
+        const web = activeDays.reduce((s, d) => s + (d.srcWeb || 0), 0);
+        if (liveOrders > 0) {
+          const eff = qr > 0 ? qr : Math.max(0, totalUniq - web);
+          const pct = Math.min(100, Math.round((eff / liveOrders) * 100));
+          items.push(`<li><strong>Adisyon & QR Kullanımı:</strong> Ciro API'den gelen <strong>${liveOrders} adisyona</strong> karşılık <strong>${eff}</strong> menü okutması (%${pct} kullanım oranı) ölçüldü.</li>`);
+        }
+      }
       if (hourlyMeta && hourlyMeta.peakCount > 0) {
         const pad = n => String(n).padStart(2, '0');
         items.push(`<li><strong>En Yoğun Saat (${pad(hourlyMeta.peakHour)}:00):</strong> Seçili dönemde en yüksek masa okutması <strong>${hourlyMeta.peakCount} tekil ziyaret</strong> ile saat ${pad(hourlyMeta.peakHour)}:00'de gerçekleşti.</li>`);
