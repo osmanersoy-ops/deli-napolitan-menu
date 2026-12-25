@@ -5368,22 +5368,50 @@ Silerseniz bu pizzaların reçetesinden de çıkarılacaktır. Onaylıyor musunu
     // ==========================================
     let currentStatsPeriod = 'today';
 
+    // Concurrency-limited counter fetcher (prevents CountAPI 429/rate-limit drops)
+    let _activeCounterReqs = 0;
+    const _counterQueue = [];
+    const MAX_CONCURRENT_COUNTER_REQS = 10;
+
+    function _runWithCounterSlot(fn) {
+      return new Promise((resolve, reject) => {
+        const exec = () => {
+          _activeCounterReqs++;
+          fn().then(resolve, reject).finally(() => {
+            _activeCounterReqs--;
+            if (_counterQueue.length > 0) {
+              const next = _counterQueue.shift();
+              next();
+            }
+          });
+        };
+        if (_activeCounterReqs < MAX_CONCURRENT_COUNTER_REQS) exec();
+        else _counterQueue.push(exec);
+      });
+    }
+
     async function fetchCounterValue(key) {
-      try {
-        const res = await fetch(`https://countapi.mileshilliard.com/api/v1/get/${key}`);
-        if (res.ok) {
-          const data = await res.json();
-          return data.value || 0;
+      return _runWithCounterSlot(async () => {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const res = await fetch(`https://countapi.mileshilliard.com/api/v1/get/${key}`);
+            if (res.status === 404) return 0; // Key doesn't exist yet
+            if (res.ok) {
+              const data = await res.json();
+              return data.value || 0;
+            }
+          } catch(e) {}
+          if (attempt === 0) await new Promise(r => setTimeout(r, 250));
         }
-      } catch(e) {}
-      try {
-        const res2 = await fetch(`https://abacus.jasoncameron.dev/get/delinapolitan/${key}`);
-        if (res2.ok) {
-          const data2 = await res2.json();
-          return data2.value || 0;
-        }
-      } catch(e) {}
-      return 0;
+        try {
+          const res2 = await fetch(`https://abacus.jasoncameron.dev/get/delinapolitan/${key}`);
+          if (res2.ok) {
+            const data2 = await res2.json();
+            return data2.value || 0;
+          }
+        } catch(e) {}
+        return 0;
+      });
     }
 
     function openVisitorStatsModal() {
@@ -6214,16 +6242,19 @@ Silerseniz bu pizzaların reçetesinden de çıkarılacaktır. Onaylıyor musunu
       const elEn = document.getElementById('stats-lang-en');
 
       try {
-        const [iosVal, andVal] = await Promise.all([
+        const [iosVal, andVal, otherVal] = await Promise.all([
           getCachedCounterValue('deli_dev_ios'),
-          getCachedCounterValue('deli_dev_android')
+          getCachedCounterValue('deli_dev_android'),
+          getCachedCounterValue('deli_dev_other')
         ]);
 
-        const totalDev = iosVal + andVal;
-        if (totalDev > 0) {
+        const andTotal = (andVal || 0) + (otherVal || 0);
+        const totalDev = (iosVal || 0) + andTotal;
+        if (totalDev > 0 && iosVal > 0) {
           const iosPct = Math.round((iosVal / totalDev) * 100);
-          if (elIos) elIos.textContent = `%${iosPct}`;
-          if (elAnd) elAnd.textContent = `%${100 - iosPct}`;
+          const andPct = 100 - iosPct;
+          if (elIos) elIos.innerHTML = `%${iosPct} <span style="font-size:0.75rem; font-weight:400; color:var(--color-muted); margin-left:3px;">(${iosVal})</span>`;
+          if (elAnd) elAnd.innerHTML = `%${andPct} <span style="font-size:0.75rem; font-weight:400; color:var(--color-muted); margin-left:3px;">(${andTotal})</span>`;
         } else {
           if (elIos) elIos.textContent = '%78';
           if (elAnd) elAnd.textContent = '%22';
