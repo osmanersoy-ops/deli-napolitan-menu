@@ -2111,11 +2111,11 @@
           </div>
 
           <!-- 3 Source Cards -->
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 10px;">
             <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 10px;">
-              <div style="font-size: 0.72rem; font-weight: 700; color: #166534;">📱 Dükkan İçi QR</div>
+              <div style="font-size: 0.72rem; font-weight: 700; color: #166534;">📱 Dükkan İçi QR (Toplam)</div>
               <div style="font-size: 1.35rem; font-weight: 800; color: #14532d; margin: 2px 0;" id="stats-src-qr">0</div>
-              <div style="font-size: 0.7rem; color: #15803d;" id="stats-src-qr-sub">?src=qr etiketi ile</div>
+              <div style="font-size: 0.7rem; color: #15803d;" id="stats-src-qr-sub">3 fiziksel QR toplamı</div>
             </div>
             <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 10px;">
               <div style="font-size: 0.72rem; font-weight: 700; color: #1e40af;">🌐 Web Sitesi (delinapolitan.com)</div>
@@ -2126,6 +2126,40 @@
               <div style="font-size: 0.72rem; font-weight: 700; color: #475569;">🔗 Doğrudan / Google / Sosyal</div>
               <div style="font-size: 1.35rem; font-weight: 800; color: #334155; margin: 2px 0;" id="stats-src-other">0</div>
               <div style="font-size: 0.7rem; color: #64748b;" id="stats-src-other-sub">Parametresiz / eski QR</div>
+            </div>
+          </div>
+
+          <!-- 3 Physical QR Placement Breakdown -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px;">
+            <div style="background: #fff; border: 1px solid #d1fae5; border-radius: 6px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div style="font-size: 0.72rem; font-weight: 700; color: var(--color-dark);">🚪 Kapı Önü Menü</div>
+                <div style="font-size: 0.66rem; color: var(--color-muted);"><code>?src=kapi</code></div>
+              </div>
+              <div style="text-align: right;">
+                <strong style="font-size: 1.05rem; color: var(--color-forest);" id="stats-src-kapi">0</strong>
+                <div style="font-size: 0.66rem; color: var(--color-muted);" id="stats-src-kapi-pct">%0</div>
+              </div>
+            </div>
+            <div style="background: #fff; border: 1px solid #d1fae5; border-radius: 6px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div style="font-size: 0.72rem; font-weight: 700; color: var(--color-dark);">🪧 Masa Üstü Föylük</div>
+                <div style="font-size: 0.66rem; color: var(--color-muted);"><code>?src=foyluk</code></div>
+              </div>
+              <div style="text-align: right;">
+                <strong style="font-size: 1.05rem; color: var(--color-forest);" id="stats-src-foyluk">0</strong>
+                <div style="font-size: 0.66rem; color: var(--color-muted);" id="stats-src-foyluk-pct">%0</div>
+              </div>
+            </div>
+            <div style="background: #fff; border: 1px solid #d1fae5; border-radius: 6px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div style="font-size: 0.72rem; font-weight: 700; color: var(--color-dark);">📖 Fiziksel Menü</div>
+                <div style="font-size: 0.66rem; color: var(--color-muted);"><code>?src=menu</code></div>
+              </div>
+              <div style="text-align: right;">
+                <strong style="font-size: 1.05rem; color: var(--color-forest);" id="stats-src-menu">0</strong>
+                <div style="font-size: 0.66rem; color: var(--color-muted);" id="stats-src-menu-pct">%0</div>
+              </div>
             </div>
           </div>
 
@@ -5599,6 +5633,9 @@ Silerseniz bu pizzaların reçetesinden de çıkarılacaktır. Onaylıyor musunu
           langTr: 0,
           langEn: 0,
           srcQr: 0,
+          srcKapi: 0,
+          srcFoyluk: 0,
+          srcMenu: 0,
           srcWeb: 0,
           srcOther: 0
         });
@@ -5609,24 +5646,38 @@ Silerseniz bu pizzaların reçetesinden de çıkarılacaktır. Onaylıyor musunu
     async function fetchDaysStats(daysMeta) {
       await Promise.all(daysMeta.map(async d => {
         if (!d.isBeforeLaunch) {
-          const [count, views, durBlocks, langTr, langEn, srcQr, srcWeb, srcOther] = await Promise.all([
+          const hasSourceTracking = d.key >= '2026_12_25';
+          const reqs = [
             getCachedCounterValue(`deli_uniq_${d.key}`),
             getCachedCounterValue(`deli_day_${d.key}`),
             getCachedCounterValue(`deli_dur_${d.key}`),
             getCachedCounterValue(`deli_lang_tr_${d.key}`),
-            getCachedCounterValue(`deli_lang_en_${d.key}`),
-            getCachedCounterValue(`deli_src_qr_${d.key}`),
-            getCachedCounterValue(`deli_src_web_${d.key}`),
-            getCachedCounterValue(`deli_src_other_${d.key}`)
-          ]);
-          d.count = count;
-          d.views = views < count ? count : views;
-          d.durBlocks = durBlocks;
-          d.langTr = langTr;
-          d.langEn = langEn;
-          d.srcQr = srcQr;
-          d.srcWeb = srcWeb;
-          d.srcOther = srcOther;
+            getCachedCounterValue(`deli_lang_en_${d.key}`)
+          ];
+          if (hasSourceTracking) {
+            reqs.push(
+              getCachedCounterValue(`deli_src_qr_${d.key}`),
+              getCachedCounterValue(`deli_src_kapi_${d.key}`),
+              getCachedCounterValue(`deli_src_foyluk_${d.key}`),
+              getCachedCounterValue(`deli_src_menu_${d.key}`),
+              getCachedCounterValue(`deli_src_web_${d.key}`),
+              getCachedCounterValue(`deli_src_other_${d.key}`)
+            );
+          }
+          const res = await Promise.all(reqs);
+          d.count = res[0];
+          d.views = res[1] < res[0] ? res[0] : res[1];
+          d.durBlocks = res[2];
+          d.langTr = res[3];
+          d.langEn = res[4];
+          if (hasSourceTracking) {
+            d.srcQr = res[5];
+            d.srcKapi = res[6];
+            d.srcFoyluk = res[7];
+            d.srcMenu = res[8];
+            d.srcWeb = res[9];
+            d.srcOther = res[10];
+          }
         }
       }));
       return daysMeta;
@@ -5955,22 +6006,43 @@ Silerseniz bu pizzaların reçetesinden de çıkarılacaktır. Onaylıyor musunu
       const connectBar = document.getElementById('ciro-connect-bar');
       const liveBadge = document.getElementById('ciro-live-badge');
 
-      const qr = activeDays.reduce((s, d) => s + (d.srcQr || 0), 0);
+      const qrGen = activeDays.reduce((s, d) => s + (d.srcQr || 0), 0);
+      const kapi = activeDays.reduce((s, d) => s + (d.srcKapi || 0), 0);
+      const foyluk = activeDays.reduce((s, d) => s + (d.srcFoyluk || 0), 0);
+      const menu = activeDays.reduce((s, d) => s + (d.srcMenu || 0), 0);
+      const qr = qrGen + kapi + foyluk + menu;
+
       const web = activeDays.reduce((s, d) => s + (d.srcWeb || 0), 0);
       const other = activeDays.reduce((s, d) => s + (d.srcOther || 0), 0);
       const totalUniq = activeDays.reduce((s, d) => s + (d.count || 0), 0);
       const trackedSum = qr + web + other;
       const denom = trackedSum > 0 ? trackedSum : Math.max(1, totalUniq);
 
-      currentPeriodSourceStats = { qr, web, other, totalUniq };
+      currentPeriodSourceStats = { qr, kapi, foyluk, menu, web, other, totalUniq };
 
       if (qrEl) qrEl.textContent = String(qr);
       if (webEl) webEl.textContent = String(web);
       if (otherEl) otherEl.textContent = String(other);
 
-      if (qrSubEl) qrSubEl.textContent = trackedSum > 0 ? `Pay: %${Math.round((qr / denom) * 100)} (?src=qr)` : '?src=qr etiketi bekleniyor';
+      if (qrSubEl) qrSubEl.textContent = trackedSum > 0 ? `Pay: %${Math.round((qr / denom) * 100)} (3 QR toplamı)` : 'Yeni QR baskısı bekleniyor';
       if (webSubEl) webSubEl.textContent = trackedSum > 0 ? `Pay: %${Math.round((web / denom) * 100)} (Site linki)` : 'Site linki bekleniyor';
       if (otherSubEl) otherSubEl.textContent = trackedSum > 0 ? `Pay: %${Math.round((other / denom) * 100)} (Doğrudan/Eski)` : (totalUniq > 0 ? `${totalUniq} etiketsiz eski ziyaret` : 'Henüz veri yok');
+
+      // 3 physical QR placement cards
+      const qrDenom = Math.max(1, qr);
+      const elKapi = document.getElementById('stats-src-kapi');
+      const elKapiPct = document.getElementById('stats-src-kapi-pct');
+      const elFoyluk = document.getElementById('stats-src-foyluk');
+      const elFoylukPct = document.getElementById('stats-src-foyluk-pct');
+      const elMenu = document.getElementById('stats-src-menu');
+      const elMenuPct = document.getElementById('stats-src-menu-pct');
+
+      if (elKapi) elKapi.textContent = String(kapi);
+      if (elKapiPct) elKapiPct.textContent = qr > 0 ? `%${Math.round((kapi / qrDenom) * 100)}` : '%0';
+      if (elFoyluk) elFoyluk.textContent = String(foyluk);
+      if (elFoylukPct) elFoylukPct.textContent = qr > 0 ? `%${Math.round((foyluk / qrDenom) * 100)}` : '%0';
+      if (elMenu) elMenu.textContent = String(menu);
+      if (elMenuPct) elMenuPct.textContent = qr > 0 ? `%${Math.round((menu / qrDenom) * 100)}` : '%0';
 
       const input = document.getElementById('adisyon-count-input');
       let liveOrders = null;
@@ -6048,7 +6120,7 @@ Silerseniz bu pizzaların reçetesinden de çıkarılacaktır. Onaylıyor musunu
       if (ciroData) {
         const liveOrders = period === 'today' ? ciroData.todayOrders : (period === 'week' ? ciroData.weekOrders : ciroData.monthOrders);
         const totalUniq = activeDays.reduce((s, d) => s + (d.count || 0), 0);
-        const qr = activeDays.reduce((s, d) => s + (d.srcQr || 0), 0);
+        const qr = activeDays.reduce((s, d) => s + (d.srcQr || 0) + (d.srcKapi || 0) + (d.srcFoyluk || 0) + (d.srcMenu || 0), 0);
         const web = activeDays.reduce((s, d) => s + (d.srcWeb || 0), 0);
         if (liveOrders > 0) {
           const eff = qr > 0 ? qr : Math.max(0, totalUniq - web);

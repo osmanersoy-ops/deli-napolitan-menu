@@ -1307,6 +1307,9 @@
     }
 
     // Traffic Source Attribution:
+    // - 'kapi': ?src=kapi (Kapı Önü Menü)
+    // - 'foyluk': ?src=foyluk (Masa Üstü Föylük)
+    // - 'menu': ?src=menu (Fiziksel Menü)
     // - 'qr': URL has ?src=qr, ?src=masa..., ?qr=..., or ?masa=...
     // - 'web': URL has ?src=web OR referrer is delinapolitan.com (not qrmenu.)
     // - 'other': Google, Instagram, WhatsApp, direct URL without QR tag
@@ -1314,12 +1317,16 @@
       try {
         const params = new URLSearchParams(window.location.search);
         const srcParam = (params.get('src') || params.get('source') || '').toLowerCase().trim();
-        const hasQrParam = params.has('qr') || params.has('masa');
+        const qrParam = (params.get('qr') || '').toLowerCase().trim();
+        const tag = srcParam || qrParam;
 
-        if (hasQrParam || srcParam === 'qr' || srcParam.startsWith('masa') || srcParam.startsWith('qr')) {
+        if (tag === 'kapi' || tag === 'foyluk' || tag === 'menu') {
+          return tag;
+        }
+        if (params.has('qr') || params.has('masa') || tag === 'qr' || tag.startsWith('masa') || tag.startsWith('qr')) {
           return 'qr';
         }
-        if (srcParam === 'web' || srcParam === 'site' || srcParam === 'website') {
+        if (tag === 'web' || tag === 'site' || tag === 'website') {
           return 'web';
         }
         const ref = (document.referrer || '').toLowerCase();
@@ -1919,17 +1926,18 @@
         // Strict Daily Unique Visitor Tracking:
         // localStorage persists even if customer locks phone, switches apps, or reopens Safari.
         // A customer visiting 1, 2, or 10 times in a single day is counted strictly ONCE per day.
+        const isInStoreQr = (source === 'kapi' || source === 'foyluk' || source === 'menu' || source === 'qr');
         const lastVisitDay = localStorage.getItem('deli_last_unique_visit_day');
         if (lastVisitDay !== todayStr) {
           localStorage.setItem('deli_last_unique_visit_day', todayStr);
           analyticsHitKey(`deli_uniq_${todayStr}`);
           analyticsHitKey('deli_total_unique_visitors');
 
-          // Source attribution (qr / web / other)
+          // Source attribution (kapi / foyluk / menu / qr / web / other)
           analyticsHitKey(`deli_src_${source}_${todayStr}`);
           analyticsHitKey(`deli_src_${source}_total`);
-          if (source === 'qr') {
-            localStorage.setItem(`deli_src_qr_logged_${todayStr}`, '1');
+          if (isInStoreQr) {
+            localStorage.setItem(`deli_src_${source}_logged_${todayStr}`, '1');
           }
 
           // Hourly Unique Rush Hour Tracking (Restoran saatlik yoğunluk analizi)
@@ -1943,11 +1951,11 @@
           if (isIOS) analyticsHitKey('deli_dev_ios');
           else if (isAndroid) analyticsHitKey('deli_dev_android');
           else analyticsHitKey('deli_dev_other');
-        } else if (source === 'qr' && localStorage.getItem(`deli_src_qr_logged_${todayStr}`) !== '1') {
-          // Customer viewed menu from web/other earlier today and later scanned QR at the table
-          localStorage.setItem(`deli_src_qr_logged_${todayStr}`, '1');
-          analyticsHitKey(`deli_src_qr_${todayStr}`);
-          analyticsHitKey('deli_src_qr_total');
+        } else if (isInStoreQr && localStorage.getItem(`deli_src_${source}_logged_${todayStr}`) !== '1') {
+          // Customer viewed menu earlier today and later scanned one of the 3 in-store QRs
+          localStorage.setItem(`deli_src_${source}_logged_${todayStr}`, '1');
+          analyticsHitKey(`deli_src_${source}_${todayStr}`);
+          analyticsHitKey(`deli_src_${source}_total`);
         }
 
         // 10. Live Active Menu Reading Duration Heartbeat
