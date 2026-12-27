@@ -2163,22 +2163,26 @@
             </div>
           </div>
 
-          <!-- Adisyon / Masa QR Penetration Calculator (Ciro API Integrated) -->
+          <!-- Dükkana Gelen Kişi & QR Okutma Analizi (Ciro API Integrated) -->
           <div style="background: var(--color-cream); border: 1px solid var(--color-cream-border); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;">
             <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
-              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                <span style="font-size: 0.78rem; font-weight: 700; color: var(--color-dark);">🧾 Adisyon Başına QR Analizi:</span>
-                <input type="number" id="adisyon-count-input" min="1" placeholder="Örn: 45" oninput="recalculateAdisyonRatio()" style="width: 84px; padding: 4px 8px; border: 1px solid var(--color-cream-border); border-radius: 4px; font-size: 0.8rem; font-weight: 700; background: #fff;">
-                <span style="font-size: 0.73rem; color: var(--color-muted);">adet adisyon</span>
+              <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                <span style="font-size: 0.78rem; font-weight: 700; color: var(--color-dark);">👥 Dükkana Gelen Kişi & QR Okutma:</span>
+                <input type="number" id="adisyon-count-input" min="1" placeholder="Örn: 80" oninput="recalculateAdisyonRatio(true)" style="width: 74px; padding: 4px 8px; border: 1px solid var(--color-cream-border); border-radius: 4px; font-size: 0.8rem; font-weight: 700; background: #fff;">
+                <span style="font-size: 0.73rem; color: var(--color-muted);">kişi</span>
+                <span style="font-size: 0.7rem; color: var(--color-muted); display: inline-flex; align-items: center; gap: 4px;">
+                  (<span id="ciro-orders-inline">Adisyon</span> ×
+                  <input type="number" id="guests-per-table-input" min="1" max="10" step="0.1" value="2.2" oninput="onGuestsPerTableChange()" style="width: 46px; padding: 2px 4px; border: 1px solid var(--color-cream-border); border-radius: 4px; font-size: 0.72rem; font-weight: 700; background: #fff; text-align: center;" title="Adisyon başına ortalama kişi sayısı"> kişi)
+                </span>
                 <span id="ciro-live-badge" style="display:none; font-size: 0.68rem; background: #dcfce7; color: #166534; padding: 2px 6px; border-radius: 10px; font-weight: 700;">● Ciro API Canlı</span>
               </div>
               <div id="adisyon-ratio-result" style="font-size: 0.78rem; font-weight: 700; color: var(--color-forest);">
-                Kasadaki adisyon sayısını girin → QR kullanım oranını görün
+                Dükkana gelen kişi sayısını girin → QR okutma oranını görün
               </div>
             </div>
             <!-- Compact Ciro API PIN Connect Bar (shown when not connected yet) -->
             <div id="ciro-connect-bar" style="display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-top: 6px; border-top: 1px dashed var(--color-cream-border);">
-              <span style="font-size: 0.72rem; color: var(--color-muted);">🔗 <strong>ciro.delinapolitan.com</strong> üzerinden anlık adisyon çekmek için Ciro PIN'inizi bir kez girin:</span>
+              <span style="font-size: 0.72rem; color: var(--color-muted);">🔗 <strong>ciro.delinapolitan.com</strong> üzerinden anlık adisyon/kişi tahmini çekmek için Ciro PIN'inizi girin:</span>
               <div style="display: flex; align-items: center; gap: 6px;">
                 <input type="password" id="ciro-pin-input" inputmode="numeric" placeholder="Ciro PIN" onkeydown="if(event.key==='Enter')connectCiroApi()" style="width: 90px; padding: 3px 8px; border: 1px solid var(--color-cream-border); border-radius: 4px; font-size: 0.76rem; background: #fff;">
                 <button class="btn btn-primary" onclick="connectCiroApi()" id="ciro-connect-btn" style="padding: 3px 10px; font-size: 0.72rem;">Bağlan</button>
@@ -5944,12 +5948,14 @@ Silerseniz bu pizzaların reçetesinden de çıkarılacaktır. Onaylıyor musunu
           const heightPct = Math.min(100, Math.max(8, Math.round(((d.count || 0) / maxVal) * 100)));
           const barColor = d.isToday ? 'var(--color-forest)' : '#10b981';
           const adisyonCount = dailyOrdersMap && typeof dailyOrdersMap[d.key] === 'number' ? dailyOrdersMap[d.key] : null;
-          const adisyonLabel = adisyonCount !== null ? ` / ${adisyonCount} adisyon` : '';
-          const topLabel = adisyonCount !== null ? `${d.count}<span style="font-weight:400; color:var(--color-muted); font-size:0.58rem;">/${adisyonCount}</span>` : `${d.count}`;
+          const guestsPerTable = parseFloat(localStorage.getItem('deli_guests_per_table') || '2.2') || 2.2;
+          const estGuests = adisyonCount !== null ? Math.round(adisyonCount * guestsPerTable) : null;
+          const guestLabel = estGuests !== null ? ` / ~${estGuests} kişi (${adisyonCount} adisyon)` : '';
+          const topLabel = estGuests !== null ? `${d.count}<span style="font-weight:400; color:var(--color-muted); font-size:0.58rem;">/${estGuests}</span>` : `${d.count}`;
 
           col.innerHTML = `
             <span style="font-size: 0.66rem; font-weight: 700; color: ${d.isToday ? 'var(--color-forest)' : 'var(--color-dark)'}; margin-bottom: 2px; white-space: nowrap;">${topLabel}</span>
-            <div style="width: 100%; max-width: 32px; background: ${barColor}; height: ${heightPct}%; border-radius: 4px 4px 0 0;" title="${d.dayName} (${d.key}) - ${d.count} tekil ziyaretçi${adisyonLabel}${d.isToday ? ' (Bugün)' : ''}"></div>
+            <div style="width: 100%; max-width: 32px; background: ${barColor}; height: ${heightPct}%; border-radius: 4px 4px 0 0;" title="${d.dayName} (${d.key}) - ${d.count} QR okutma${guestLabel}${d.isToday ? ' (Bugün)' : ''}"></div>
             <span style="font-size: 0.72rem; color: ${d.isToday ? 'var(--color-forest)' : 'var(--color-dark)'}; margin-top: 4px; font-weight: ${d.isToday ? '800' : '600'};">${d.dayName}</span>
           `;
         }
@@ -6046,6 +6052,11 @@ Silerseniz bu pizzaların reçetesinden de çıkarılacaktır. Onaylıyor musunu
       if (elMenuPct) elMenuPct.textContent = qr > 0 ? `Masa QR %${Math.round((menu / masaDenom) * 100)}` : '%0';
 
       const input = document.getElementById('adisyon-count-input');
+      const gptInput = document.getElementById('guests-per-table-input');
+      const inlineOrders = document.getElementById('ciro-orders-inline');
+      const savedGpt = parseFloat(localStorage.getItem('deli_guests_per_table') || '2.2') || 2.2;
+      if (gptInput) gptInput.value = String(savedGpt);
+
       let liveOrders = null;
       if (ciroData) {
         if (period === 'today') liveOrders = ciroData.todayOrders;
@@ -6053,46 +6064,66 @@ Silerseniz bu pizzaların reçetesinden de çıkarılacaktır. Onaylıyor musunu
         else liveOrders = ciroData.monthOrders;
       }
 
+      currentPeriodSourceStats.liveOrders = liveOrders;
+
       if (liveOrders !== null && liveOrders !== undefined) {
-        if (input) input.value = String(liveOrders);
+        const estGuests = Math.round(liveOrders * savedGpt);
+        if (inlineOrders) inlineOrders.textContent = `${liveOrders} adisyon`;
+        if (input) input.value = String(estGuests);
         if (liveBadge) liveBadge.style.display = 'inline-block';
         if (connectBar) connectBar.style.display = 'none';
       } else {
+        if (inlineOrders) inlineOrders.textContent = 'Adisyon';
         if (liveBadge) liveBadge.style.display = 'none';
         if (connectBar) connectBar.style.display = localStorage.getItem('deli_ciro_token') ? 'none' : 'flex';
         if (input) {
-          const saved = localStorage.getItem(`deli_adisyon_count_${period}`) || '';
+          const saved = localStorage.getItem(`deli_guest_count_${period}`) || '';
           input.value = saved;
         }
       }
-      recalculateAdisyonRatio();
+      recalculateAdisyonRatio(false);
     }
 
-    function recalculateAdisyonRatio() {
+    function onGuestsPerTableChange() {
+      const gptInput = document.getElementById('guests-per-table-input');
+      const input = document.getElementById('adisyon-count-input');
+      if (!gptInput) return;
+      const gpt = parseFloat(gptInput.value) || 2.2;
+      localStorage.setItem('deli_guests_per_table', String(gpt));
+      const liveOrders = currentPeriodSourceStats.liveOrders;
+      if (liveOrders !== null && liveOrders !== undefined && input) {
+        input.value = String(Math.round(liveOrders * gpt));
+      }
+      recalculateAdisyonRatio(false);
+    }
+
+    function recalculateAdisyonRatio(isManual = false) {
       const input = document.getElementById('adisyon-count-input');
       const resultEl = document.getElementById('adisyon-ratio-result');
       if (!input || !resultEl) return;
 
       const raw = input.value.trim();
-      localStorage.setItem(`deli_adisyon_count_${currentStatsPeriod}`, raw);
+      if (isManual) {
+        localStorage.setItem(`deli_guest_count_${currentStatsPeriod}`, raw);
+      }
 
-      const adisyon = parseInt(raw, 10);
-      if (!adisyon || adisyon <= 0) {
-        resultEl.innerHTML = 'Kasadaki adisyon sayısını girin → QR kullanım oranını görün';
+      const guests = parseInt(raw, 10);
+      if (!guests || guests <= 0) {
+        resultEl.innerHTML = 'Dükkana gelen kişi sayısını girin → QR okutma oranını görün';
         return;
       }
 
       const { qr, kapi, web, totalUniq } = currentPeriodSourceStats;
-      // Only Föylük + Fiziksel Menü (qr) are compared to adisyon; Kapı Önü (kapi) & Web (web) are excluded
+      // Only Föylük + Fiziksel Menü (qr) are compared to dükkana gelen kişi; Kapı Önü (kapi) & Web (web) are excluded
       const hasTaggedQr = qr > 0;
       const effectiveQr = hasTaggedQr ? qr : Math.max(0, totalUniq - web - (kapi || 0));
-      const ratio = (effectiveQr / adisyon).toFixed(2);
-      const pct = Math.min(100, Math.round((effectiveQr / adisyon) * 100));
-      const label = hasTaggedQr ? 'Föylük + Menü QR' : 'Tahmini Masa QR (Web/Kapı hariç)';
+      const ratio = (effectiveQr / guests).toFixed(2);
+      const pct = Math.min(100, Math.round((effectiveQr / guests) * 100));
+      const label = hasTaggedQr ? 'QR Okutma' : 'QR Okutma (Tahmini)';
 
       resultEl.innerHTML = `
         <span style="background:#dcfce7; color:#166534; padding:3px 8px; border-radius:4px; margin-right:6px;">
-          ${label}: ${effectiveQr} / ${adisyon} adisyon = <strong>${ratio}x</strong> (%${pct})
+          ${label}: ${effectiveQr} / ${guests} kişi = <strong>%${pct}</strong> (${ratio}x)
         </span>
       `;
     }
@@ -6125,9 +6156,11 @@ Silerseniz bu pizzaların reçetesinden de çıkarılacaktır. Onaylıyor musunu
         const kapi = activeDays.reduce((s, d) => s + (d.srcKapi || 0), 0);
         const web = activeDays.reduce((s, d) => s + (d.srcWeb || 0), 0);
         if (liveOrders > 0) {
+          const gpt = parseFloat(localStorage.getItem('deli_guests_per_table') || '2.2') || 2.2;
+          const estGuests = Math.round(liveOrders * gpt);
           const eff = qr > 0 ? qr : Math.max(0, totalUniq - web - kapi);
-          const pct = Math.min(100, Math.round((eff / liveOrders) * 100));
-          items.push(`<li><strong>Adisyon & Masa QR Kullanımı:</strong> Ciro API'den gelen <strong>${liveOrders} adisyona</strong> karşılık <strong>${eff}</strong> Föylük/Fiziksel Menü QR okutması (%${pct} kullanım oranı) ölçüldü.</li>`);
+          const pct = estGuests > 0 ? Math.min(100, Math.round((eff / estGuests) * 100)) : 0;
+          items.push(`<li><strong>Dükkana Gelen Kişi & QR Okutma:</strong> <strong>${liveOrders} adisyon</strong> (~<strong>${estGuests} kişi</strong>)'ye karşılık <strong>${eff} QR okutması</strong> (%${pct} kişi başı okutma oranı) ölçüldü.</li>`);
         }
         if (kapi > 0) {
           items.push(`<li><strong>Kapı Önü İlgi:</strong> Kapı önü menü QR'ı bu dönemde tek başına <strong>${kapi} kez</strong> okutuldu (adisyon hesabından bağımsız).</li>`);
