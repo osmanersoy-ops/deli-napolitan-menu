@@ -828,12 +828,12 @@ window.COST_DATA = {
       },
       {
         "ingredientId": "ing-zeytinyagi",
-        "amount": 15,
+        "amount": 10,
         "unit": "gr"
       },
       {
         "ingredientId": "ing-fior-di-latte",
-        "amount": 100,
+        "amount": 125,
         "unit": "gr"
       }
     ],
