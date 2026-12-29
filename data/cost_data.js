@@ -648,7 +648,7 @@ window.COST_DATA = {
       },
       {
         "ingredientId": "ing-ceri-domates",
-        "amount": 10,
+        "amount": 30,
         "unit": "gr"
       },
       {
