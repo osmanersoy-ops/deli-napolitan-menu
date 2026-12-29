@@ -250,7 +250,7 @@ window.COST_DATA = {
       "id": "ing-antrikot",
       "name": "Antrikot (Jülyen)",
       "unit": "kg",
-      "price": 2000,
+      "price": 2500,
       "category": "Et & Şarküteri"
     },
     {
