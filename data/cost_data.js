@@ -2,7 +2,7 @@
 window.COST_DATA = {
   "lastUpdated": "2026-12-29",
   "settings": {
-    "fireEnabled": false,
+    "fireEnabled": true,
     "fireRate": 5,
     "doughWizard": {
       "flourGram": 20000,
