@@ -1003,12 +1003,12 @@ window.COST_DATA = {
       },
       {
         "ingredientId": "ing-1792964711977",
-        "amount": 50,
+        "amount": 65,
         "unit": "gr"
       },
       {
         "ingredientId": "ing-stracciatella",
-        "amount": 120,
+        "amount": 100,
         "unit": "gr"
       },
       {
@@ -1018,7 +1018,7 @@ window.COST_DATA = {
       },
       {
         "ingredientId": "ing-1792964782065",
-        "amount": 40,
+        "amount": 30,
         "unit": "gr"
       },
       {
