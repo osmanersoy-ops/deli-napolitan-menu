@@ -552,7 +552,7 @@ window.COST_DATA = {
       },
       {
         "ingredientId": "ing-fior-di-latte",
-        "amount": 100,
+        "amount": 125,
         "unit": "gr"
       },
       {
@@ -567,7 +567,7 @@ window.COST_DATA = {
       },
       {
         "ingredientId": "ing-rende-parmesan",
-        "amount": 15,
+        "amount": 20,
         "unit": "gr"
       }
     ],
