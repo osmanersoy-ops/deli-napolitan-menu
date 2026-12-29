@@ -376,7 +376,7 @@ window.COST_DATA = {
       "id": "ing-zeytinyagi",
       "name": "Sızma Zeytinyağı (EVO)",
       "unit": "kg",
-      "price": 310,
+      "price": 237,
       "category": "Sos & Yağ"
     },
     {
