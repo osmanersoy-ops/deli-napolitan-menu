@@ -849,7 +849,7 @@
       },
       {
         "ingredientId": "ing-fior-di-latte",
-        "amount": 100,
+        "amount": 125,
         "unit": "gr"
       },
       {
@@ -859,7 +859,7 @@
       },
       {
         "ingredientId": "ing-mihalic-olgun",
-        "amount": 20,
+        "amount": 25,
         "unit": "gr"
       },
       {
