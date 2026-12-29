@@ -850,7 +850,7 @@ window.COST_DATA = {
       },
       {
         "ingredientId": "ing-fior-di-latte",
-        "amount": 100,
+        "amount": 125,
         "unit": "gr"
       },
       {
@@ -860,7 +860,7 @@ window.COST_DATA = {
       },
       {
         "ingredientId": "ing-mihalic-olgun",
-        "amount": 20,
+        "amount": 25,
         "unit": "gr"
       },
       {
