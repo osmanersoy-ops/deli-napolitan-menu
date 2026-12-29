@@ -418,7 +418,7 @@ window.COST_DATA = {
       "id": "ing-1792964482431",
       "name": "Dana Dil Füme",
       "unit": "kg",
-      "price": 1700,
+      "price": 2400,
       "category": "Et & Şarküteri"
     },
     {
