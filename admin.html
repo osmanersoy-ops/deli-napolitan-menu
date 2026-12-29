@@ -4026,12 +4026,8 @@
     // COST AUTHENTICATION
     // ==========================================
     function openCostCalculatorView() {
-      const isAuth = sessionStorage.getItem('deli_cost_auth') === 'true';
-      if (isAuth) {
-        switchAdminView('cost');
-      } else {
-        openCostAuthModal();
-      }
+      // Admin paneli girişinde şifre koruması zaten olduğu için doğrudan maliyet ekranını aç
+      switchAdminView('cost');
     }
 
     function openCostAuthModal() {
