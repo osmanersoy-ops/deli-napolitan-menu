@@ -785,7 +785,7 @@
       },
       {
         "ingredientId": "ing-ceri-domates",
-        "amount": 15,
+        "amount": 20,
         "unit": "gr"
       },
       {
@@ -795,7 +795,7 @@
       },
       {
         "ingredientId": "ing-zeytinyagi",
-        "amount": 15,
+        "amount": 10,
         "unit": "gr"
       }
     ],
