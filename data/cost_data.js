@@ -180,7 +180,7 @@ window.COST_DATA = {
       "id": "ing-fior-di-latte",
       "name": "Mozzarella",
       "unit": "kg",
-      "price": 485,
+      "price": 550,
       "category": "Peynir"
     },
     {
