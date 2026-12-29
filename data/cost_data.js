@@ -508,7 +508,7 @@ window.COST_DATA = {
       },
       {
         "ingredientId": "ing-zeytinyagi",
-        "amount": 15,
+        "amount": 10,
         "unit": "gr"
       }
     ],
