@@ -6,7 +6,7 @@ window.COST_DATA = {
     "fireRate": 5,
     "doughWizard": {
       "flourGram": 20000,
-      "flourKgPrice": 35,
+      "flourKgPrice": 40,
       "waterGram": 14000,
       "waterCost": 80,
       "yeastGram": 50,
@@ -152,7 +152,7 @@ window.COST_DATA = {
       "id": "ing-hamur-beze",
       "name": "Hamur / Beze (260g)",
       "unit": "adet",
-      "price": 6.03,
+      "price": 6.78,
       "category": "Hamur"
     },
     {
