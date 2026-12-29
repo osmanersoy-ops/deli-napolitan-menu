@@ -299,7 +299,7 @@ window.COST_DATA = {
       "id": "ing-bolonez",
       "name": "Bolonez Sos (Dana Kıyma Bazlı)",
       "unit": "kg",
-      "price": 1200,
+      "price": 1000,
       "category": "Et & Şarküteri"
     },
     {
