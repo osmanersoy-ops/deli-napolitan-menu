@@ -1,6 +1,6 @@
 // Deli Napolitan Cost Data
 window.COST_DATA = {
-  "lastUpdated": "2026-12-29",
+  "lastUpdated": "2026-12-31",
   "settings": {
     "fireEnabled": true,
     "fireRate": 5,
@@ -712,7 +712,7 @@ window.COST_DATA = {
       },
       {
         "ingredientId": "ing-balzamik-glaze",
-        "amount": 15,
+        "amount": 10,
         "unit": "gr"
       },
       {
