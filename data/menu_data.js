@@ -15,7 +15,7 @@ window.MENU_DATA = {
     "primaryColor": "#31543e",
     "accentColor": "#f5f5dc",
     "defaultProductImage": "assets/product_placeholder.jpg",
-    "lastUpdated": "2026-12-02"
+    "lastUpdated": "2027-01-01"
   },
   "categories": [
     {
@@ -206,7 +206,7 @@ window.MENU_DATA = {
         "tr": "domates sos, fior di latte mozarella, fesleğen, sızma zeytinyağı",
         "en": "tomato sauce, fior di latte mozzarella, basil, evo"
       },
-      "price": 540,
+      "price": 640,
       "spicy": 0,
       "badge": null,
       "image": "assets/products/pizza-1.jpg",
@@ -262,7 +262,7 @@ window.MENU_DATA = {
         "tr": "domates sos, trıaş sarımsak, yarı kurutulmuş çeri domates, fesleğen, sızma zeytinyağı",
         "en": "tomato sauce, shaved garlic, semi-dried cherry tomatoes, basil, evo"
       },
-      "price": 510,
+      "price": 550,
       "spicy": 0,
       "badge": null,
       "image": "assets/products/pizza-3.jpg",
@@ -285,7 +285,7 @@ window.MENU_DATA = {
         "tr": "domates sos, traş sarımsak, yarı kurutulmuş çeri domates, stracciatella italyan peyniri, fesleğen, sızma zeytinyağı",
         "en": "tomato sauce, shaved garlic, semi-dried cherry tomatoes, stracciatella, basil, evo"
       },
-      "price": 620,
+      "price": 660,
       "spicy": 0,
       "badge": null,
       "image": "assets/products/pizza-4.jpg",
@@ -425,7 +425,7 @@ window.MENU_DATA = {
         "tr": "siyah sarımsak & trüf mantarlı krema sos, fior di latte mozarella, defne yaprağı ile tereyağında sotelenmiş kestane mantarı, kültür mantarı, roka, rende olgun mihaliç peyniri, sızma zeytinyağı",
         "en": "black garlic & truffle cream, fior di latte mozzarella\nbay-leaf butter chestnut mushrooms, button mushrooms, arugula, grated mihaliç cheese, evo"
       },
-      "price": 720,
+      "price": 780,
       "spicy": 0,
       "badge": null,
       "image": "assets/products/pizza-9.jpg",
@@ -453,7 +453,7 @@ window.MENU_DATA = {
         "tr": "muskat & karabiberli krema taban, fior di latte mozarella, dana kıymadan bolonez, yarı kurutulmuş çeri domates, fesleğen, sızma zeytinyağı",
         "en": "nutmeg & black pepper cream base, fior di latte mozzarella, beef bolognese, semi-dried cherry tomatoes, basil, evo"
       },
-      "price": 720,
+      "price": 760,
       "spicy": 0,
       "badge": {
         "tr": "günlük sınırlı üretim lütfen sorunuz",
@@ -484,7 +484,7 @@ window.MENU_DATA = {
         "tr": "domatesli krema sos, fior di latte mozarella, kültür mantarı, marine edilmiş jülyen kesim antrikot, stroganoff sos, sızma zeytinyağı",
         "en": "tomato cream sauce, mozzarella, button mushrooms\nmarinated julienne ribeye, stroganoff sauce, evo"
       },
-      "price": 790,
+      "price": 860,
       "spicy": 0,
       "badge": null,
       "image": "assets/products/pizza-12.jpg",
