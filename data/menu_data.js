@@ -601,7 +601,7 @@ window.MENU_DATA = {
         "tr": "italyan muhallebisi, çilek marmelatı",
         "en": "Traditional Italian panna cotta, house-made strawberry marmalade"
       },
-      "price": 320,
+      "price": 340,
       "spicy": 0,
       "badge": null,
       "image": "assets/products/tatli-1.jpg",
@@ -624,7 +624,7 @@ window.MENU_DATA = {
         "tr": "italyan muhallebisi, yaban mersini marmelatı",
         "en": "Traditional Italian panna cotta, house-made wild blueberry marmalade"
       },
-      "price": 320,
+      "price": 340,
       "spicy": 0,
       "badge": null,
       "image": "assets/products/tatli-2.jpg",
@@ -633,39 +633,6 @@ window.MENU_DATA = {
           "code": "milk",
           "tr": "Laktoz / Süt",
           "en": "Dairy / Lactose"
-        }
-      ]
-    },
-    {
-      "id": "tatli-3",
-      "categoryId": "tatli",
-      "name": {
-        "tr": "pizza waffle",
-        "en": "pizza waffle"
-      },
-      "description": {
-        "tr": "nutella, çilek, muz, antep fıstık",
-        "en": "stone oven waffle base, nutella, fresh strawberries, banana, crushed pistachios"
-      },
-      "price": 320,
-      "spicy": 0,
-      "badge": null,
-      "image": "assets/products/tatli-3.jpg",
-      "allergens": [
-        {
-          "code": "gluten",
-          "tr": "Gluten",
-          "en": "Gluten"
-        },
-        {
-          "code": "milk",
-          "tr": "Laktoz / Süt",
-          "en": "Dairy / Lactose"
-        },
-        {
-          "code": "nuts",
-          "tr": "Kuruyemiş / Fındık / Fıstık",
-          "en": "Tree Nuts / Peanuts"
         }
       ]
     },
